@@ -46,7 +46,23 @@ hdfs dfs -cat "$MARKER"
 hdfs fsck "$MARKER" -files -blocks -locations
 ```
 
-第一条返回 `order=42`，第二条在这个单节点集群中报告一个块和一个存活副本。由此也能回答“只拷贝 fsimage 能否恢复整份订单文件”——还需覆盖目标恢复点的 edits，以及可读的数据块。本实验实测在线生成检查点并比较状态，启动重放过程依据官方设计。[HDFS 架构与块报告](https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html)
+第一条返回 `order=42`，第二条在这个单节点集群中报告一个块和一个存活副本。恢复一份订单文件需要覆盖目标事务的命名空间元数据，也需要 DataNode 上可读的数据块。上面的 checkpoint 步骤保持 NameNode 在线，下面的实验可以再检查一次重启恢复。[HDFS 架构与块报告](https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html)
+
+### 可选实验 · 关闭集群后还能读回检查点之后的写入吗
+
+在上一个实验的同一终端中，`WORK` 和 `MARKER` 分别是该轮证据目录及标记路径。结束其他实验后再做这一节，两条启停命令会短暂停止整套练习服务。
+
+```bash
+after_checkpoint="$MARKER.after-checkpoint"
+printf 'order=43\n' > "$WORK/later"
+hdfs dfs -put "$WORK/later" "$after_checkpoint"
+bash labs/cluster.sh stop
+bash labs/cluster.sh start
+hdfs dfs -cat "$after_checkpoint" > "$WORK/later-after-restart"
+cmp "$WORK/later" "$WORK/later-after-restart" && echo '重启后可读，字节相同'
+```
+
+这份文件创建于刚才的 checkpoint 之后。重启时沿用已有的 NameNode 与 DataNode 数据目录。读取并比较内容同时检验了两件事：NameNode 恢复了文件名到块的映射，DataNode 仍能提供相应的数据。复盘后可用 `hdfs dfs -rm "$after_checkpoint" "$MARKER"` 删除这两份实验文件。只运行前一节时，清理 `"$MARKER"` 即可。
 
 ## 3. 哪个机制解决哪种故障
 

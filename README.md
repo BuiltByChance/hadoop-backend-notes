@@ -19,7 +19,7 @@
 
 ## 从空环境复现
 
-使用具有 JDK 17 的 Linux 普通用户，在仓库根目录执行。Windows 用户可以在 WSL2 的 Ubuntu 终端运行相同命令。环境依赖、下载大小、数据目录和首次启动说明见[运行环境](docs/01-runtime.md)。
+用装有 JDK 17 的 Linux 普通用户执行下面的命令。已克隆仓库时，进入仓库根目录，从 `bash labs/setup.sh` 开始。Windows 用户可以在 WSL2 的 Ubuntu 终端运行相同命令。[环境依赖与数据目录](docs/01-runtime.md) · [GitHub Actions 实跑记录](https://github.com/BuiltByChance/hadoop-backend-notes/actions/workflows/labs.yml)
 
 ```bash
 git clone https://github.com/BuiltByChance/hadoop-backend-notes.git

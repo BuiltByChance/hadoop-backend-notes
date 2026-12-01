@@ -99,6 +99,8 @@ cmp "$work/access.log" "$work/recovered.log" && echo '旧版本恢复成功'
 
 管理员允许该目录创建快照后，目录所有者可以创建指定时刻的只读视图。快照记录原文件所引用的块和长度，创建时无需复制所有数据块。副本处理节点失效，快照处理本例中误覆盖造成的逻辑错误。旧块被快照引用期间仍占空间，集群级灾难恢复还需要独立存放的数据副本。[HDFS Snapshots](https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsSnapshots.html)
 
+文件快照用于恢复指定版本的用户数据。要观察 NameNode 如何保存目录树并重放后续变更，请接着做 [NameNode 元数据实验](06-metadata.md)。
+
 手工运行各节后，使用本会话原有的 `run` 和 `work` 清理本次数据。
 
 ```bash

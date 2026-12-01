@@ -111,3 +111,13 @@ bash labs/mapreduce.sh local
 2. 日志集增加一条 `/cart<TAB>503` 时，哪些数会变？手算该行变为 `/cart  2  1`，map 输入与输出各增加 1，reduce 分组数仍为 4。在第 1 节小切片实验前，将样本复制到新目录、追加该行，再把输入 URI 指向副本即可验证。
 3. 同一条热门路由占 90% 的请求，多加 reducer 能否把它分散？相同键仍然映射到一个分区。用第 3 节的两个文件确认 `/orders` 的归属，再思考何时可先用 combiner 降低传输量。
 4. 作业提交成功后发现报表少算，到哪里区分输入遗漏和解析丢弃？先核对两个输入文件和 `MAP_INPUT_RECORDS`，再核对 `BAD_RECORDS`、`MAP_OUTPUT_RECORDS` 和四行输出。
+
+复盘完一轮实验后，用该轮实际打印的 `RUN_DIR` 清理。YARN 模式的同名目录还保存在 HDFS。下面的检查限定为脚本生成的目录名。
+
+```bash
+read -rp '本轮 RUN_DIR: ' R
+if [[ $R =~ ^/tmp/hadoop-route-stats\.[[:alnum:]]{8}$ && -d $R ]]; then
+  if [[ -f $R/application-id ]]; then hdfs dfs -rm -r -skipTrash "$R"; fi
+  rm -r -- "$R"
+fi
+```

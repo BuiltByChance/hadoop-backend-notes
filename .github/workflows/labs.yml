@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hadoop-labs-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   single-node:
     runs-on: ubuntu-24.04
@@ -42,6 +46,8 @@ jobs:
           source labs/env.sh
           bash labs/yarn.sh
           bash labs/yarn.sh failure
+      - name: Inspect NameNode edits and checkpoints
+        run: bash labs/metadata.sh
       - name: Inspect daemon logs on failure
         if: failure()
         run: |

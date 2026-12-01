@@ -5,10 +5,11 @@ source "$root/labs/env.sh"
 [[ -f "$HADOOP_CONF_DIR/hdfs-site.xml" ]] || { echo '请先运行 bash labs/setup.sh。' >&2; exit 1; }
 daemon() {
   local action=$1 cli=$2 name=$3
-  if "$cli" --daemon status "$name" >/dev/null 2>&1; then
+  # 3.5.0 的 status 在进程停止时也可能返回 0，需要检查状态文本。
+  if "$cli" --daemon status "$name" 2>/dev/null | grep -Fq "$name is running as process "; then
     if [[ $action == stop ]]; then "$cli" --daemon stop "$name"; fi
   elif [[ $action == start ]]; then
-    "$cli" --daemon start "$name"
+    setsid "$cli" --daemon start "$name" </dev/null
   fi
 }
 nodes_ready() {
@@ -28,7 +29,8 @@ case "${1:-}" in
     fi
     daemon start hdfs namenode 9>&-
     daemon start hdfs datanode 9>&-
-    timeout 90 hdfs dfsadmin -safemode wait
+    # 启动命令返回时 RPC 端口可能还未监听；同时等待退出初始安全模式。
+    timeout 100 bash -c 'until hdfs dfsadmin -safemode get 2>/dev/null | grep -q "Safe mode is OFF"; do sleep 2; done'
     timeout 90 bash -c 'until hdfs dfsadmin -report 2>/dev/null | grep -q "Live datanodes (1)"; do sleep 2; done'
     hdfs dfs -mkdir -p "/user/$(id -un)" /tmp
     hdfs dfs -chmod 1777 /tmp

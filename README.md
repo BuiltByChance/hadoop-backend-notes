@@ -13,6 +13,7 @@
 | 03 · [MapReduce 计算](docs/03-mapreduce.md) | 一条记录怎样进入某个 reducer？为什么可以合并计数？怎样发现丢弃的输入？ | 用两份固定日志跑 Java 作业，对照四行结果、两个分区和任务计数器。 |
 | 04 · [YARN 调度与故障诊断](docs/04-yarn.md) | 如何从 application ID 找到队列、AM、容器和失败原因？ | 在相同队列分别提交有效输入和错误压缩文件，核对终态、输出和异常。 |
 | 05 · [Java 客户端与幂等交付](docs/05-java-client.md) | 上传超时后再次提交，会重复写、覆盖旧数据，还是安全确认？ | 两个 JVM 并发提交同一批数据，再用不同内容重试，核对退出码及最终字节。 |
+| 06 · [NameNode 元数据与恢复](docs/06-metadata.md) | NameNode 重启后怎样找回新文件？checkpoint、副本与快照各自保存什么？ | 在两个 fsimage 之间新增一份标记文件，解码 edits，对照路径、事务号与文件长度。 |
 
 第一次学习可按顺序执行。第二轮可以遮住表格最后一列，先预测证据，再运行对应章节。排障时直接打开[跨章节复习题与定位表](docs/review.md)。
 
@@ -21,6 +22,8 @@
 使用具有 JDK 17 的 Linux 普通用户，在仓库根目录执行。Windows 用户可以在 WSL2 的 Ubuntu 终端运行相同命令。环境依赖、下载大小、数据目录和首次启动说明见[运行环境](docs/01-runtime.md)。
 
 ```bash
+git clone https://github.com/BuiltByChance/hadoop-backend-notes.git
+cd hadoop-backend-notes
 bash labs/setup.sh
 source labs/env.sh
 
@@ -34,6 +37,7 @@ bash labs/mapreduce.sh yarn
 bash labs/yarn.sh
 bash labs/yarn.sh failure
 bash labs/publish.sh
+bash labs/metadata.sh
 
 bash labs/cluster.sh stop
 ```

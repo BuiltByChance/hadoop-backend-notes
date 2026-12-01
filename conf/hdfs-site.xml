@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file://${env.HADOOP_LAB_DIR}/nn</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file://${env.HADOOP_LAB_DIR}/dn</value>
+  </property>
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>127.0.0.1:9870</value>
+  </property>
+  <property>
+    <name>dfs.datanode.address</name>
+    <value>127.0.0.1:9866</value>
+  </property>
+  <property>
+    <name>dfs.datanode.http.address</name>
+    <value>127.0.0.1:9864</value>
+  </property>
+  <property>
+    <name>dfs.datanode.ipc.address</name>
+    <value>127.0.0.1:9867</value>
+  </property>
+  <property>
+    <name>dfs.datanode.hostname</name>
+    <value>localhost</value>
+  </property>
+  <property>
+    <name>dfs.client.use.datanode.hostname</name>
+    <value>true</value>
+  </property>
+</configuration>

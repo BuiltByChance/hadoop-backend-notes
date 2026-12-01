@@ -1,0 +1,56 @@
+name: Hadoop labs
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  single-node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Hadoop 3.5.0 and verify SHA-512
+        run: bash labs/setup.sh
+      - name: Common and local MapReduce
+        run: |
+          source labs/env.sh
+          bash labs/common.sh
+          bash labs/mapreduce.sh local
+          ROUTE_STATS_COMBINER=false bash labs/mapreduce.sh local
+      - name: Start HDFS, YARN and JobHistory
+        run: bash labs/cluster.sh start
+      - name: HDFS and concurrent Java publication
+        run: |
+          source labs/env.sh
+          bash labs/hdfs.sh
+          bash labs/publish.sh
+      - name: Run Java MapReduce on YARN
+        run: |
+          source labs/env.sh
+          bash labs/mapreduce.sh yarn
+      - name: YARN application reports and failure diagnostics
+        run: |
+          source labs/env.sh
+          bash labs/yarn.sh
+          bash labs/yarn.sh failure
+      - name: Inspect daemon logs on failure
+        if: failure()
+        run: |
+          source labs/env.sh
+          for log in "$HADOOP_LOG_DIR"/*.log; do
+            if [[ -f $log ]]; then echo "$log"; tail -n 45 "$log"; fi
+          done
+      - name: Stop the lab
+        if: always()
+        run: |
+          source labs/env.sh
+          if [[ -f $HADOOP_CONF_DIR/hdfs-site.xml ]]; then bash labs/cluster.sh stop; fi
